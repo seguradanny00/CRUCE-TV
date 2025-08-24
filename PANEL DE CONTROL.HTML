@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control - Cruce TV</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Orbitron', 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a2a, #000015);
+            color: #e0e0ff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&display=swap');
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(10, 20, 40, 0.5);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 180, 255, 0.3);
+        }
+        
+        .logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .logo-text {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, #00b4ff, #00f0ff, #00b4ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-right: 12px;
+        }
+        
+        .logo-icon {
+            font-size: 1.8rem;
+            color: #00f0ff;
+            animation: pulse 2s infinite;
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+            color: #00c0ff;
+            margin-bottom: 10px;
+        }
+        
+        .status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #f00;
+        }
+        
+        .status-indicator.connected {
+            background-color: #0f0;
+            box-shadow: 0 0 8px #0f0;
+        }
+        
+        .control-panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .control-panels {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background: rgba(10, 20, 40, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid rgba(0, 180, 255, 0.3);
+        }
+        
+        .panel-title {
+            font-size: 1.1rem;
+            color: #00e0ff;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(0, 180, 255, 0.3);
+        }
+        
+        .input-group {
+            margin-bottom: 12px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #a0c0ff;
+            font-size: 0.9rem;
+        }
+        
+        input[type="text"], input[type="url"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid rgba(0, 180, 255, 0.5);
+            border-radius: 5px;
+            background-color: rgba(5, 15, 35, 0.8);
+            color: #00e0ff;
+            font-size: 0.9rem;
+        }
+        
+        .btn {
+            padding: 8px 12px;
+            background: linear-gradient(135deg, #00b4ff, #0080ff);
+            border: none;
+            border-radius: 5px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(135deg, #00c4ff, #0090ff);
+            box-shadow: 0 0 8px rgba(0, 180, 255, 0.7);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #606060, #404040);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff3333, #cc0000);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .btn-group .btn {
+            margin-top: 0;
+        }
+        
+        .presets {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .preset-btn {
+            padding: 6px;
+            background: rgba(5, 15, 35, 0.8);
+            border: 1px solid rgba(0, 180, 255, 0.3);
+            border-radius: 5px;
+            color: #a0d0ff;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+        
+        .preset-btn:hover {
+            background: rgba(15, 30, 60, 0.8);
+            border-color: #00b4ff;
+        }
+        
+        .log-panel {
+            margin-top: 20px;
+        }
+        
+        .log-content {
+            height: 120px;
+            overflow-y: auto;
+            background: rgba(5, 15, 35, 0.8);
+            border-radius: 5px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #a0c0ff;
+            border: 1px solid rgba(0, 180, 255, 0.3);
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .log-time {
+            color: #00f0ff;
+            margin-right: 6px;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            padding: 10px 15px;
+            background: rgba(0, 30, 60, 0.9);
+            color: #00e0ff;
+            border-radius: 6px;
+            border-left: 4px solid #00b4ff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            transform: translateX(100%);
+            transition: transform 0.3s ease-out;
+            z-index: 1000;
+            font-size: 0.9rem;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            border-left-color: #ff3333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-text">Cruce TV</div>
+                <div class="logo-icon">●</div>
+            </div>
+            <h1>Panel de Control</h1>
+            <div class="status">
+                <div class="status-indicator" id="connectionStatus"></div>
+                <span id="statusText">Desconectado</span>
+            </div>
+        </header>
+        
+        <div class="control-panels">
+            <div class="panel">
+                <div class="panel-title">Control de Contenido</div>
+                
+                <div class="input-group">
+                    <label for="contentUrl">URL del contenido</label>
+                    <input type="url" id="contentUrl" placeholder="https://www.youtube.com/watch?v=..." />
+                </div>
+                
+                <button class="btn" id="loadContent">Cargar Contenido</button>
+                
+                <div class="panel-title" style="margin-top: 15px;">Controles de Reproducción</div>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" id="playContent">Reproducir</button>
+                    <button class="btn btn-secondary" id="pauseContent">Pausar</button>
+                    <button class="btn btn-danger" id="stopContent">Detener</button>
+                </div>
+                
+                <div class="panel-title" style="margin-top: 15px;">Presets de Contenido</div>
+                <div class="presets">
+                    <div class="preset-btn" data-url="https://www.youtube.com/embed/jfKfPfyJRdk">Lofi Hip Hop</div>
+                    <div class="preset-btn" data-url="https://www.youtube.com/embed/5qap5aO4i9A">Chill Music</div>
+                    <div class="preset-btn" data-url="https://www.youtube.com/embed/0RQDacBQhT4">Noticias</div>
+                    <div class="preset-btn" data-url="https://www.youtube.com/embed/86YLFOog4GM">Música Electrónica</div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="panel-title">Control de Banner</div>
+                
+                <div class="input-group">
+                    <label for="bannerText">Texto del banner</label>
+                    <input type="text" id="bannerText" placeholder="Texto para mostrar en el banner..." />
+                </div>
+                
+                <button class="btn" id="updateBanner">Actualizar Banner</button>
+                
+                <div class="panel-title" style="margin-top: 15px;">Visibilidad del Banner</div>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" id="showBanner">Mostrar</button>
+                    <button class="btn btn-secondary" id="hideBanner">Ocultar</button>
+                </div>
+                
+                <div class="panel-title" style="margin-top: 15px;">Presets de Banner</div>
+                <div class="presets">
+                    <div class="preset-btn" data-text="EN VIVO | CRUCE TV - Transmitiendo las 24hs">Banner estándar</div>
+                    <div class="preset-btn" data-text="🚀 PROGRAMA ESPECIAL - Tecnología Futura">Programa especial</div>
+                    <div class="preset-btn" data-text="📻 MÚSICA CONTINUA - Sin interrupciones">Música continua</div>
+                    <div class="preset-btn" data-text="⏳ VOLVEREMOS EN BREVE - No se aleje">Volveremos pronto</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="panel log-panel">
+            <div class="panel-title">Registro de Actividad</div>
+            <div class="log-content" id="activityLog">
+                <div class="log-entry">
+                    <span class="log-time" id="currentTime"></span>
+                    <span>Sistema de control inicializado</span>
+                </div>
+            </div>
+            <button class="btn btn-secondary" id="clearLog" style="margin-top: 10px;">Limpiar Registro</button>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        Mensaje de notificación
+    </div>
+    
+    <script>
+        // Variables globales
+        let playerReady = false;
+        const playerOrigin = window.location.origin; // Misma origen para el iframe
+        
+        // Actualizar hora actual
+        function updateCurrentTime() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            document.getElementById('currentTime').textContent = `[${hours}:${minutes}:${seconds}]`;
+        }
+        
+        setInterval(updateCurrentTime, 1000);
+        updateCurrentTime();
+        
+        // Mostrar notificación
+        function showNotification(message, isError = false) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.remove('error');
+            
+            if (isError) {
+                notification.classList.add('error');
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Añadir entrada al registro
+        function addLogEntry(message) {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            logEntry.innerHTML = `<span class="log-time">[${hours}:${minutes}:${seconds}]</span> <span>${message}</span>`;
+            
+            const logContent = document.getElementById('activityLog');
+            logContent.appendChild(logEntry);
+            logContent.scrollTop = logContent.scrollHeight;
+        }
+        
+        // Enviar comando al reproductor
+        function sendCommandToPlayer(command, data = {}) {
+            if (!playerReady) {
+                showNotification("Reproductor no está listo", true);
+                addLogEntry("Error: Reproductor no conectado");
+                return false;
+            }
+            
+            // Obtener referencia al iframe del reproductor
+            const iframe = document.getElementById('tvPlayer');
+            if (!iframe) {
+                showNotification("No se encuentra el reproductor", true);
+                addLogEntry("Error: No se encuentra el iframe del reproductor");
+                return false;
+            }
+            
+            // Enviar mensaje al reproductor
+            iframe.contentWindow.postMessage({
+                type: 'CRUCE_TV_COMMAND',
+                command: command,
+                data: data
+            }, playerOrigin);
+            
+            addLogEntry(`Comando enviado: ${command}`);
+            return true;
+        }
+        
+        // Control de contenido
+        document.getElementById('loadContent').addEventListener('click', function() {
+            const contentUrl = document.getElementById('contentUrl').value.trim();
+            
+            if (!contentUrl) {
+                showNotification("Por favor, ingresa una URL válida", true);
+                return;
+            }
+            
+            let embedUrl = contentUrl;
+            
+            // Convertir enlaces de YouTube
+            if (contentUrl.includes('youtube.com/watch') || contentUrl.includes('youtu.be')) {
+                let videoId = '';
+                
+                if (contentUrl.includes('youtube.com/watch')) {
+                    videoId = contentUrl.split('v=')[1];
+                    const ampersandPosition = videoId.indexOf('&');
+                    if (ampersandPosition !== -1) {
+                        videoId = videoId.substring(0, ampersandPosition);
+                    }
+                } else if (contentUrl.includes('youtu.be')) {
+                    videoId = contentUrl.split('youtu.be/')[1];
+                }
+                
+                embedUrl = `https://www.youtube.com/embed/${videoId}`;
+            }
+            // Convertir enlaces de Facebook
+            else if (contentUrl.includes('facebook.com') || contentUrl.includes('fb.watch')) {
+                embedUrl = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(contentUrl)}&show_text=0&width=476`;
+            }
+            // Convertir enlaces de Vimeo
+            else if (contentUrl.includes('vimeo.com')) {
+                const videoId = contentUrl.split('vimeo.com/')[1];
+                embedUrl = `https://player.vimeo.com/video/${videoId}`;
+            }
+            
+            sendCommandToPlayer('LOAD_CONTENT', { url: embedUrl });
+        });
+        
+        document.getElementById('playContent').addEventListener('click', function() {
+            sendCommandToPlayer('PLAY');
+        });
+        
+        document.getElementById('pauseContent').addEventListener('click', function() {
+            sendCommandToPlayer('PAUSE');
+        });
+        
+        document.getElementById('stopContent').addEventListener('click', function() {
+            sendCommandToPlayer('STOP');
+        });
+        
+        // Control de banner
+        document.getElementById('updateBanner').addEventListener('click', function() {
+            const bannerText = document.getElementById('bannerText').value.trim();
+            
+            if (!bannerText) {
+                showNotification("Por favor, ingresa un texto para el banner", true);
+                return;
+            }
+            
+            sendCommandToPlayer('UPDATE_BANNER', { text: bannerText });
+        });
+        
+        document.getElementById('showBanner').addEventListener('click', function() {
+            sendCommandToPlayer('SHOW_BANNER');
+        });
+        
+        document.getElementById('hideBanner').addEventListener('click', function() {
+            sendCommandToPlayer('HIDE_BANNER');
+        });
+        
+        // Presets
+        document.querySelectorAll('.preset-btn[data-url]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const url = this.getAttribute('data-url');
+                document.getElementById('contentUrl').value = url;
+                addLogEntry(`URL preseleccionada: ${url}`);
+            });
+        });
+        
+        document.querySelectorAll('.preset-btn[data-text]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const text = this.getAttribute('data-text');
+                document.getElementById('bannerText').value = text;
+                addLogEntry(`Texto preseleccionado: "${text}"`);
+            });
+        });
+        
+        // Limpiar registro
+        document.getElementById('clearLog').addEventListener('click', function() {
+            document.getElementById('activityLog').innerHTML = '';
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            logEntry.innerHTML = `<span class="log-time">[${hours}:${minutes}:${seconds}]</span> <span>Registro limpiado</span>`;
+            
+            document.getElementById('activityLog').appendChild(logEntry);
+        });
+        
+        // Escuchar mensajes del reproductor
+        window.addEventListener('message', function(event) {
+            if (event.origin !== window.location.origin) return;
+            
+            if (event.data.type === 'CRUCE_TV_READY') {
+                playerReady = true;
+                document.getElementById('connectionStatus').classList.add('connected');
+                document.getElementById('statusText').textContent = 'Conectado';
+                showNotification("Reproductor conectado correctamente");
+                addLogEntry("Reproductor conectado y listo");
+            }
+            
+            if (event.data.type === 'COMMAND_CONFIRMATION') {
+                addLogEntry(`Comando confirmado: ${event.data.command}`);
+            }
+        });
+        
+        // Inicialización
+        addLogEntry('Sistema de control inicializado. Esperando conexión con el reproductor...');
+    </script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cruce TV - Reproductor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Orbitron', 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #000;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&display=swap');
+        
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+        }
+        
+        .logo {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 180, 255, 0.4);
+        }
+        
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, #00b4ff, #00f0ff, #00b4ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-right: 8px;
+        }
+        
+        .logo-icon {
+            font-size: 1.2rem;
+            color: #00f0ff;
+            animation: pulse 2s infinite;
+        }
+        
+        .video-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 1;
+        }
+        
+        #videoPlayer {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .video-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0a0f2a, #051025);
+            color: #a0c0ff;
+        }
+        
+        .placeholder-icon {
+            font-size: 3rem;
+            color: #00b4ff;
+            margin-bottom: 15px;
+            opacity: 0.7;
+        }
+        
+        .placeholder-text {
+            font-size: 1.1rem;
+            color: #00e0ff;
+            text-align: center;
+            max-width: 80%;
+        }
+        
+        .banner {
+            position: absolute;
+            bottom: 70px;
+            left: 15px;
+            background: linear-gradient(135deg, 
+                rgba(0, 30, 60, 0.85), 
+                rgba(0, 20, 40, 0.85));
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            z-index: 100;
+            transition: all 0.3s;
+            border: 1px solid rgba(0, 180, 255, 0.6);
+            box-shadow: 0 0 15px rgba(0, 150, 255, 0.4);
+            max-width: 350px;
+            display: flex;
+            align-items: center;
+            animation: bannerGlow 3s infinite alternate;
+            backdrop-filter: blur(5px);
+            display: none;
+        }
+        
+        .banner.visible {
+            display: flex;
+        }
+        
+        .live-indicator {
+            width: 12px;
+            height: 12px;
+            background-color: #00f0ff;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: livePulse 1.5s infinite;
+            box-shadow: 0 0 8px #00f0ff;
+        }
+        
+        .banner-text {
+            flex-grow: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 0 8px rgba(0, 180, 255, 0.7);
+        }
+        
+        .clock {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #00f0ff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            z-index: 100;
+            border: 1px solid rgba(0, 200, 255, 0.5);
+            box-shadow: 0 0 10px rgba(0, 150, 255, 0.3);
+            letter-spacing: 1px;
+            backdrop-filter: blur(5px);
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+        
+        @keyframes livePulse {
+            0% { 
+                opacity: 0.6;
+                box-shadow: 0 0 5px #00f0ff;
+            }
+            50% { 
+                opacity: 1;
+                box-shadow: 0 0 12px #00f0ff;
+            }
+            100% { 
+                opacity: 0.6;
+                box-shadow: 0 0 5px #00f0ff;
+            }
+        }
+        
+        @keyframes bannerGlow {
+            0% {
+                box-shadow: 0 0 15px rgba(0, 150, 255, 0.4);
+            }
+            100% {
+                box-shadow: 0 0 20px rgba(0, 200, 255, 0.7);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <div class="logo-text">Cruce TV</div>
+            <div class="logo-icon">●</div>
+        </div>
+        
+        <div class="video-container">
+            <iframe id="videoPlayer" frameborder="0" allowfullscreen></iframe>
+            <div class="video-placeholder" id="placeholder">
+                <div class="placeholder-icon">▶️</div>
+                <div class="placeholder-text">Esperando contenido desde el Panel de Control</div>
+            </div>
+        </div>
+        
+        <div class="banner" id="tvBanner">
+            <div class="live-indicator"></div>
+            <div class="banner-text" id="bannerText">EN VIVO | CRUCE TV</div>
+        </div>
+        
+        <div class="clock" id="clockElement">00:00:00</div>
+    </div>
+    
+    <script>
+        // Actualizar reloj
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            document.getElementById('clockElement').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+        
+        setInterval(updateClock, 1000);
+        updateClock();
+        
+        // Función para recibir comandos del panel de control
+        function receiveCommand(command, data) {
+            console.log("Comando recibido:", command, data);
+            
+            switch(command) {
+                case 'LOAD_CONTENT':
+                    loadContent(data.url);
+                    break;
+                case 'PLAY':
+                    playContent();
+                    break;
+                case 'PAUSE':
+                    pauseContent();
+                    break;
+                case 'STOP':
+                    stopContent();
+                    break;
+                case 'UPDATE_BANNER':
+                    updateBanner(data.text);
+                    break;
+                case 'SHOW_BANNER':
+                    showBanner();
+                    break;
+                case 'HIDE_BANNER':
+                    hideBanner();
+                    break;
+            }
+            
+            // Enviar confirmación al padre
+            window.parent.postMessage({
+                type: 'COMMAND_CONFIRMATION',
+                command: command,
+                status: 'success'
+            }, '*');
+        }
+        
+        // Cargar contenido en el reproductor
+        function loadContent(url) {
+            const videoPlayer = document.getElementById('videoPlayer');
+            const placeholder = document.getElementById('placeholder');
+            
+            videoPlayer.src = url;
+            placeholder.style.display = 'none';
+            videoPlayer.style.display = 'block';
+        }
+        
+        // Controlar la reproducción
+        function playContent() {
+            // En un reproductor real, aquí se enviaría un comando al iframe
+            console.log("Reproduciendo contenido");
+        }
+        
+        function pauseContent() {
+            // En un reproductor real, aquí se enviaría un comando al iframe
+            console.log("Contenido pausado");
+        }
+        
+        function stopContent() {
+            const videoPlayer = document.getElementById('videoPlayer');
+            const placeholder = document.getElementById('placeholder');
+            
+            videoPlayer.src = '';
+            videoPlayer.style.display = 'none';
+            placeholder.style.display = 'flex';
+        }
+        
+        // Controlar el banner
+        function updateBanner(text) {
+            document.getElementById('bannerText').textContent = text;
+        }
+        
+        function showBanner() {
+            document.getElementById('tvBanner').classList.add('visible');
+        }
+        
+        function hideBanner() {
+            document.getElementById('tvBanner').classList.remove('visible');
+        }
+        
+        // Escuchar mensajes del panel de control
+        window.addEventListener('message', function(event) {
+            if (event.data.type === 'CRUCE_TV_COMMAND') {
+                receiveCommand(event.data.command, event.data.data);
+            }
+        });
+        
+        // Notificar al padre que el reproductor está listo
+        window.addEventListener('load', function() {
+            window.parent.postMessage({
+                type: 'CRUCE_TV_READY'
+            }, '*');
+        });
+    </script>
+</body>
+</html>
